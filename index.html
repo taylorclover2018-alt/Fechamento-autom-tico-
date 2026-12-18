@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transporte Fácil | Rateio Inteligente</title>
+  <meta name="description" content="Sistema moderno de rateio de transporte universitário — Curvelo & Sete Lagoas. Auxílio proporcional, fixo ou por percentual." />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">TF</div>
+      <div>
+        <div class="logo-text">Transporte Fácil</div>
+        <div class="logo-sub">Rateio Inteligente</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Navegação</div>
+      <button class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">◈</span> Dashboard
+      </button>
+      <button class="nav-item" data-section="rateio">
+        <span class="nav-icon">⊕</span> Novo Rateio
+      </button>
+      <button class="nav-item" data-section="relatorios">
+        <span class="nav-icon">☰</span> Relatórios
+      </button>
+      <button class="nav-item" data-section="historico">
+        <span class="nav-icon">↺</span> Histórico
+      </button>
+
+      <div class="nav-section">Sistema</div>
+      <button class="nav-item" id="btn-export-pdf">
+        <span class="nav-icon">↓</span> Exportar PDF
+      </button>
+      <button class="nav-item danger" id="btn-clear-storage">
+        <span class="nav-icon">⚠</span> Limpar Dados
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="version">v2.0 • Futurista</div>
+      <div class="footer-note">Otimizado para gestão de rateio universitário</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <div>
+          <h1 class="topbar-title">Gestão de Rateio</h1>
+          <p class="topbar-sub">Curvelo × Sete Lagoas</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="period-badge" id="period-badge">—</div>
+        <button class="theme-btn" id="theme-toggle" title="Alternar tema">◐</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ================= DASHBOARD ================= -->
+      <section id="section-dashboard" class="section active">
+        <div class="hero">
+          <div class="hero-content">
+            <span class="hero-badge">SAAS • RATEIO INTELIGENTE</span>
+            <h2>Controle financeiro transparente e automático</h2>
+            <p>Distribua o auxílio de forma justa (proporcional ao bruto, fixo ou percentual), acompanhe veículos, alunos e exporte relatórios profissionais.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-goto="rateio">+ Novo Rateio</button>
+              <button class="btn btn-ghost" id="btn-export-pdf-hero">Exportar PDF</button>
+            </div>
+          </div>
+          <div class="hero-glow"></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Rateado</div>
+            <div class="kpi-value" id="kpi-total-rateado">R$ 0,00</div>
+            <div class="kpi-hint">Após auxílio e passagens</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Alunos Equivalentes</div>
+            <div class="kpi-value" id="kpi-alunos">0</div>
+            <div class="kpi-hint">Com desconto proporcional</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Veículos Ativos</div>
+            <div class="kpi-value" id="kpi-veiculos">0</div>
+            <div class="kpi-hint">Nas duas rotas</div>
+          </div>
+          <div class="kpi-card accent">
+            <div class="kpi-label">Auxílio Total</div>
+            <div class="kpi-value" id="kpi-auxilio">R$ 0,00</div>
+            <div class="kpi-hint">Dinheiro + Combustível</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Evolução do Rateio</h3>
+              <span class="chart-tag">Histórico</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-line"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Participação no Bruto</h3>
+              <span class="chart-tag">% por Rota</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-pie"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Bruto × Auxílio × Líquido</h3>
+              <span class="chart-tag">Comparativo</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-bar"></canvas>
+            </div>
+          </div>
+          <div class="chart-card summary-card">
+            <div class="chart-header">
+              <h3>Resumo do Período</h3>
+            </div>
+            <div class="summary-grid" id="resumo-periodo">
+              <div class="summary-item">
+                <span>Bruto Curvelo</span>
+                <strong id="sum-bruto-cur">R$ 0,00</strong>
+              </div>
+              <div class="summary-item">
+                <span>Bruto Sete Lagoas</span>
+                <strong id="sum-bruto-sete">R$ 0,00</strong>
+              </div>
+              <div class="summary-item">
+                <span>% Curvelo</span>
+                <strong id="sum-perc-cur">0%</strong>
+              </div>
+              <div class="summary-item">
+                <span>% Sete Lagoas</span>
+                <strong id="sum-perc-sete">0%</strong>
+              </div>
+              <div class="summary-item">
+                <span>Auxílio Curvelo</span>
+                <strong id="sum-aux-cur">R$ 0,00</strong>
+              </div>
+              <div class="summary-item">
+                <span>Auxílio Sete Lagoas</span>
+                <strong id="sum-aux-sete">R$ 0,00</strong>
+              </div>
+              <div class="summary-item">
+                <span>Valor / aluno Curvelo</span>
+                <strong id="sum-val-cur">R$ 0,00</strong>
+              </div>
+              <div class="summary-item">
+                <span>Valor / aluno Sete</span>
+                <strong id="sum-val-sete">R$ 0,00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RATEIO ================= -->
+      <section id="section-rateio" class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Novo Rateio</h2>
+              <p>Preencha os dados do mês e das rotas. O cálculo é automático.</p>
+            </div>
+            <div class="filter-row">
+              <select id="filter-mes">
+                <option value="1">Jan</option><option value="2">Fev</option><option value="3">Mar</option>
+                <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+                <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+                <option value="10">Out</option><option value="11">Nov</option><option value="12" selected>Dez</option>
+              </select>
+              <select id="filter-ano">
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dados gerais -->
+          <div class="form-section">
+            <h3 class="form-section-title">Dados Gerais do Mês</h3>
+            <div class="form-grid cols-4">
+              <div class="form-group">
+                <label>Data de Referência</label>
+                <input type="date" id="input-data" />
+              </div>
+              <div class="form-group">
+                <label>Auxílio em Dinheiro (R$)</label>
+                <input type="number" id="input-aux-dinheiro" step="0.01" min="0" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label>Auxílio Combustível (R$)</label>
+                <input type="number" id="input-aux-combustivel" step="0.01" min="0" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label>Descrição</label>
+                <input type="text" id="input-descricao" placeholder="Ex: Rateio dezembro/2026" />
+              </div>
+            </div>
+          </div>
+
+          <!-- MODO DE DISTRIBUIÇÃO DO AUXÍLIO -->
+          <div class="form-section highlight">
+            <h3 class="form-section-title">Modo de Distribuição do Auxílio</h3>
+            <p class="form-hint">Escolha como o auxílio total será dividido entre as rotas. Você pode misturar regras por rota.</p>
+            
+            <div class="mode-cards">
+              <label class="mode-card">
+                <input type="radio" name="aux-mode-global" value="proporcional" checked />
+                <div class="mode-content">
+                  <strong>Proporcional ao Bruto</strong>
+                  <span>Se Curvelo tem 40% do bruto total, recebe 40% do auxílio. Mais justo automaticamente.</span>
+                </div>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="aux-mode-global" value="personalizado" />
+                <div class="mode-content">
+                  <strong>Personalizado por Rota</strong>
+                  <span>Defina valor fixo ou % do bruto de cada rota. O restante fica proporcional.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ROTAS -->
+          <div class="routes-grid">
+            <!-- CURVELO -->
+            <div class="route-panel curvelo">
+              <div class="route-header">
+                <h3>Rota Curvelo</h3>
+                <span class="route-badge">Curvelo</span>
+              </div>
+
+              <div class="form-grid cols-2">
+                <div class="form-group">
+                  <label>Alunos Integrais</label>
+                  <input type="number" id="cur-alunos-int" min="0" value="0" />
+                </div>
+                <div class="form-group">
+                  <label>Alunos com Desconto</label>
+                  <input type="number" id="cur-alunos-desc" min="0" value="0" />
+                </div>
+                <div class="form-group">
+                  <label>% de Desconto</label>
+                  <input type="number" id="cur-perc-desc" min="0" max="100" step="0.1" value="0" />
+                </div>
+                <div class="form-group">
+                  <label>Passagens Arrecadadas (R$)</label>
+                  <input type="number" id="cur-passagens" step="0.01" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="aux-box" id="cur-aux-box">
+                <div class="form-group">
+                  <label>Regra do Auxílio desta Rota</label>
+                  <select id="cur-aux-tipo">
+                    <option value="nenhum">Usar modo global (proporcional)</option>
+                    <option value="fixo">Valor Fixo (R$)</option>
+                    <option value="percentual">% do Bruto desta Rota</option>
+                  </select>
+                </div>
+                <div class="form-group" id="cur-aux-valor-wrap">
+                  <label>Valor / Percentual</label>
+                  <input type="number" id="cur-aux-valor" step="0.01" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="vehicles-section">
+                <div class="vehicles-header">
+                  <h4>Veículos</h4>
+                  <button type="button" class="btn btn-sm" id="btn-add-cur-veiculo">+ Adicionar</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Veículo</th>
+                        <th>Diária (R$)</th>
+                        <th>Dias</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="cur-veiculos-body"></tbody>
+                  </table>
+                </div>
+                <div class="bruto-line">
+                  Bruto Curvelo: <strong id="cur-bruto">R$ 0,00</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- SETE LAGOAS -->
+            <div class="route-panel sete">
+              <div class="route-header">
+                <h3>Rota Sete Lagoas</h3>
+                <span class="route-badge">Sete Lagoas</span>
+              </div>
+
+              <div class="form-grid cols-2">
+                <div class="form-group">
+                  <label>Alunos Integrais</label>
+                  <input type="number" id="sete-alunos-int" min="0" value="0" />
+                </div>
+                <div class="form-group">
+                  <label>Alunos com Desconto</label>
+                  <input type="number" id="sete-alunos-desc" min="0" value="0" />
+                </div>
+                <div class="form-group">
+                  <label>% de Desconto</label>
+                  <input type="number" id="sete-perc-desc" min="0" max="100" step="0.1" value="0" />
+                </div>
+                <div class="form-group">
+                  <label>Passagens Arrecadadas (R$)</label>
+                  <input type="number" id="sete-passagens" step="0.01" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="aux-box" id="sete-aux-box">
+                <div class="form-group">
+                  <label>Regra do Auxílio desta Rota</label>
+                  <select id="sete-aux-tipo">
+                    <option value="nenhum">Usar modo global (proporcional)</option>
+                    <option value="fixo">Valor Fixo (R$)</option>
+                    <option value="percentual">% do Bruto desta Rota</option>
+                  </select>
+                </div>
+                <div class="form-group" id="sete-aux-valor-wrap">
+                  <label>Valor / Percentual</label>
+                  <input type="number" id="sete-aux-valor" step="0.01" min="0" value="0" />
+                </div>
+              </div>
+
+              <div class="vehicles-section">
+                <div class="vehicles-header">
+                  <h4>Veículos</h4>
+                  <button type="button" class="btn btn-sm" id="btn-add-sete-veiculo">+ Adicionar</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Veículo</th>
+                        <th>Diária (R$)</th>
+                        <th>Dias</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="sete-veiculos-body"></tbody>
+                  </table>
+                </div>
+                <div class="bruto-line">
+                  Bruto Sete Lagoas: <strong id="sete-bruto">R$ 0,00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="logic-box">
+            <strong>Como o cálculo funciona:</strong>
+            <ul>
+              <li>Bruto da rota = soma (diária × dias) de todos os veículos</li>
+              <li>Percentual de participação = bruto da rota ÷ bruto total</li>
+              <li><strong>Auxílio proporcional:</strong> cada rota recebe o mesmo % do auxílio total que ela representa no bruto</li>
+              <li><strong>Valor fixo:</strong> a rota recebe exatamente o valor informado</li>
+              <li><strong>% do bruto da rota:</strong> auxílio = bruto da rota × percentual informado</li>
+              <li>Líquido = Bruto − Auxílio da rota − Passagens</li>
+              <li>Valor por aluno = Líquido ÷ alunos equivalentes (integrais + desconto proporcional)</li>
+            </ul>
+          </div>
+
+          <div class="actions-bar">
+            <button class="btn btn-ghost" id="btn-recalcular">Recalcular</button>
+            <button class="btn btn-primary" id="btn-salvar">Salvar Rateio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RELATÓRIOS ================= -->
+      <section id="section-relatorios" class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Relatórios Detalhados</h2>
+          </div>
+          <div class="report-grid" id="relatorio-conteudo">
+            <p class="empty-state">Preencha e salve um rateio para ver os relatórios aqui.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HISTÓRICO ================= -->
+      <section id="section-historico" class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Histórico de Rateios</h2>
+            <p>Todos os rateios salvos neste navegador (LocalStorage)</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Período</th>
+                  <th>Descrição</th>
+                  <th>Bruto Total</th>
+                  <th>Auxílio</th>
+                  <th>Rateado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="historico-body">
+                <tr><td colspan="6" class="empty-state">Nenhum rateio salvo ainda.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal veículo -->
+  <div id="modal-veiculo" class="modal">
+    <div class="modal-content">
+      <h3>Adicionar Veículo</h3>
+      <div class="form-group">
+        <label>Nome do Veículo</label>
+        <input type="text" id="modal-veiculo-nome" placeholder="Ex: Van 01 / Ônibus A" />
+      </div>
+      <div class="form-group">
+        <label>Diária (R$)</label>
+        <input type="number" id="modal-veiculo-diaria" step="0.01" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Dias no mês</label>
+        <input type="number" id="modal-veiculo-dias" min="1" max="31" value="22" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="modal-confirm">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF hidden shell -->
+  <div id="pdf-shell" style="position:absolute;left:-9999px;top:0;width:800px;"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
